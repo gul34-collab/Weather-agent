@@ -1,98 +1,80 @@
 import os
 import sys
-import json
-import urllib.parse
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from flask import Flask, request, jsonify, send_from_directory
+from config import config
+from weather_service import weather_service
+from agent import weather_agent
 
+# Ensure UTF-8 output on Windows
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
-from config import config
-from weather_service import weather_service
-from agent import weather_agent
 
-STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+# Initialize Flask app
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-class WeatherHTTPRequestHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=STATIC_DIR, **kwargs)
+app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="/static")
 
-    def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path
-        query = urllib.parse.parse_qs(parsed.query)
+# Enable CORS helper
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type,Authorization"
+    response.headers["Access-Control-Allow-Methods"] = "GET,POST,OPTIONS"
+    return response
 
-        if path == "/":
-            self.path = "/index.html"
-            return super().do_GET()
+@app.route("/", methods=["GET"])
+def index():
+    # Prefer root index.html if present, else static/index.html
+    root_index = os.path.join(BASE_DIR, "index.html")
+    if os.path.exists(root_index):
+        return send_from_directory(BASE_DIR, "index.html")
+    return send_from_directory(STATIC_DIR, "index.html")
 
-        if path == "/api/health":
-            self.send_json_response({
-                "status": "online",
-                "model": config.MODEL_NAME,
-                "version": "1.0.0"
-            })
-            return
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "online",
+        "model": config.MODEL_NAME,
+        "runtime": "Vercel / CPython Serverless WSGI",
+        "version": "1.0.0"
+    })
 
-        if path == "/api/weather":
-            city = query.get("city", ["Karachi"])[0]
-            data = weather_service.get_current_weather(city)
-            self.send_json_response(data)
-            return
+@app.route("/api/weather", methods=["GET"])
+def get_weather():
+    city = request.args.get("city", "Karachi")
+    data = weather_service.get_current_weather(city)
+    return jsonify(data)
 
-        if path == "/api/forecast":
-            city = query.get("city", ["Karachi"])[0]
-            data = weather_service.get_full_forecast(city)
-            self.send_json_response(data)
-            return
+@app.route("/api/forecast", methods=["GET"])
+def get_forecast():
+    city = request.args.get("city", "Karachi")
+    data = weather_service.get_full_forecast(city)
+    return jsonify(data)
 
-        # Serve static assets
-        return super().do_GET()
+@app.route("/api/chat", methods=["POST", "OPTIONS"])
+def chat():
+    if request.method == "OPTIONS":
+        return "", 200
 
-    def do_POST(self):
-        parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/chat":
-            content_length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(content_length).decode("utf-8")
-            try:
-                payload = json.loads(body)
-                msg = payload.get("message", "")
-                result = weather_agent.chat(msg)
-                self.send_json_response(result)
-            except Exception as e:
-                self.send_json_response({"error": str(e)}, status=500)
-            return
+    payload = request.get_json(silent=True) or {}
+    user_msg = payload.get("message", "")
+    if not user_msg:
+        return jsonify({"reply": "Please provide a query.", "location": None, "weather": None}), 400
 
-        self.send_error(404, "Endpoint not found")
-
-    def send_json_response(self, data: dict, status: int = 200):
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
-        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
-
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
-
-def run_server():
-    server_address = (config.HOST, config.PORT)
-    httpd = HTTPServer(server_address, WeatherHTTPRequestHandler)
-    print(f"✨ Qwen Weather Agent Web App running at http://{config.HOST}:{config.PORT}")
-    print(f"🤖 Powered by Model: {config.MODEL_NAME}")
     try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print("\nStopping server...")
-        httpd.server_close()
+        res = weather_agent.chat(user_msg)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# Vercel entrypoint alias
+handler = app
 
 if __name__ == "__main__":
-    run_server()
+    print(f"✨ Qwen Weather Agent running on http://{config.HOST}:{config.PORT}")
+    print(f"🤖 Powered by Model: {config.MODEL_NAME}")
+    app.run(host=config.HOST, port=config.PORT, debug=True)
