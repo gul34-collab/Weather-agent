@@ -1,40 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Qwen 3.8 Weather AI Agent | Live Meteorological Intelligence</title>
-    <meta name="description" content="State-of-the-art AI Weather Agent powered by Qwen/Qwen3.8-2.4T-A95B-FP8 with real-time forecasting, smart outfit advice, and interactive assistant chat.">
+    <meta name="description"
+        content="State-of-the-art AI Weather Agent powered by Qwen/Qwen3.8-2.4T-A95B-FP8 with real-time forecasting, smart outfit advice, and interactive assistant chat sidebar.">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <style>
         :root {
-            --bg-primary: #0a0e1a;
-            --bg-surface: rgba(18, 26, 47, 0.72);
-            --bg-surface-hover: rgba(28, 40, 70, 0.85);
+            --bg-primary: #080c16;
+            --bg-surface: rgba(6, 9, 19, 0.75);
+            --bg-surface-hover: rgba(26, 38, 68, 0.85);
+            --bg-surface-elevated: rgba(22, 32, 58, 0.9);
             --bg-card: rgba(255, 255, 255, 0.04);
-            --border-color: rgba(255, 255, 255, 0.1);
+            --border-color: rgba(255, 255, 255, 0.09);
+            --border-highlight: rgba(99, 102, 241, 0.4);
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
             --accent-indigo: #6366f1;
+            --accent-indigo-hover: #4f46e5;
             --accent-cyan: #06b6d4;
             --accent-amber: #f59e0b;
             --accent-rose: #f43f5e;
             --accent-emerald: #10b981;
             --gradient-primary: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
-            --gradient-glow: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.18), transparent 70%);
+            --gradient-sidebar: linear-gradient(180deg, rgba(16, 24, 48, 0.95) 0%, rgba(10, 15, 28, 0.98) 100%);
+            --gradient-glow: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.2), transparent 70%);
             --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            --radius-lg: 20px;
+            --radius-lg: 22px;
             --radius-md: 14px;
             --radius-sm: 8px;
-            --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --sidebar-width: 420px;
+            --shadow-glass: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+            --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.25);
+            --transition-smooth: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         * {
@@ -68,69 +79,85 @@
         .blob {
             position: absolute;
             border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.35;
-            animation: floatBlob 20s infinite alternate ease-in-out;
+            filter: blur(130px);
+            opacity: 0.3;
+            animation: floatBlob 22s infinite alternate ease-in-out;
         }
 
         .blob-1 {
-            width: 500px;
-            height: 500px;
+            width: 550px;
+            height: 550px;
             background: #4f46e5;
-            top: -100px;
+            top: -120px;
             left: -100px;
         }
 
         .blob-2 {
-            width: 450px;
-            height: 450px;
+            width: 480px;
+            height: 480px;
             background: #0891b2;
-            bottom: -100px;
-            right: 10%;
-            animation-duration: 25s;
+            bottom: -120px;
+            right: 15%;
+            animation-duration: 28s;
         }
 
         .blob-3 {
-            width: 350px;
-            height: 350px;
+            width: 400px;
+            height: 400px;
             background: #ec4899;
             top: 40%;
             right: -100px;
-            opacity: 0.2;
-            animation-duration: 30s;
+            opacity: 0.15;
+            animation-duration: 34s;
         }
 
         @keyframes floatBlob {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(60px, 40px) scale(1.1); }
-            100% { transform: translate(-40px, 60px) scale(0.95); }
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(60px, 40px) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-40px, 60px) scale(0.95);
+            }
         }
 
-        .app-container {
+        /* Main Master Layout */
+        .master-layout {
+            display: flex;
+            min-height: 100vh;
             position: relative;
             z-index: 1;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 24px;
+            transition: var(--transition-smooth);
+        }
+
+        /* Main Center Content View */
+        .main-viewport {
+            flex: 1;
+            min-width: 0;
+            padding: 24px 28px;
             display: flex;
             flex-direction: column;
-            gap: 24px;
-            min-height: 100vh;
+            gap: 22px;
+            transition: var(--transition-smooth);
         }
 
         .glass-card {
             background: var(--bg-surface);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-glass);
             padding: 24px;
-            transition: border-color 0.3s ease, transform 0.2s ease;
+            transition: border-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
         }
 
         .glass-card:hover {
-            border-color: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.16);
         }
 
         /* Top Navigation */
@@ -138,9 +165,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 20px;
-            background: rgba(18, 26, 47, 0.5);
-            backdrop-filter: blur(12px);
+            padding: 14px 24px;
+            background: rgba(16, 24, 44, 0.6);
+            backdrop-filter: blur(16px);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
         }
@@ -159,14 +186,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             color: #fff;
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.45);
         }
 
         .brand-text h1 {
             font-family: var(--font-heading);
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 700;
             letter-spacing: -0.5px;
         }
@@ -198,17 +225,20 @@
             font-weight: 600;
             color: var(--text-secondary);
             background: rgba(255, 255, 255, 0.05);
-            padding: 6px 14px;
+            padding: 7px 16px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .icon-btn {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
             cursor: pointer;
             display: flex;
@@ -220,10 +250,62 @@
         .icon-btn:hover {
             background: var(--accent-indigo);
             border-color: var(--accent-indigo);
-            transform: scale(1.05);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
         }
 
-        /* Search Bar */
+        /* AI Sidebar Nav Toggle Button */
+        .nav-agent-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
+            border: 1px solid var(--border-highlight);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .nav-agent-btn:hover {
+            background: var(--gradient-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px #22c55e;
+            display: inline-block;
+            animation: pulseAgent 1.6s infinite;
+        }
+
+        @keyframes pulseAgent {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Search Bar & Quick Chips */
         .search-section {
             display: flex;
             flex-direction: column;
@@ -260,7 +342,7 @@
             outline: none;
             color: var(--text-primary);
             font-family: var(--font-body);
-            font-size: 1.05rem;
+            font-size: 1.02rem;
         }
 
         .search-bar input::placeholder {
@@ -273,14 +355,14 @@
             color: #fff;
             font-family: var(--font-heading);
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             padding: 10px 22px;
             border-radius: var(--radius-md);
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition: all 0.2s ease;
         }
 
         .search-submit-btn:hover {
@@ -306,10 +388,11 @@
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-color);
             color: var(--text-secondary);
-            padding: 5px 14px;
+            padding: 6px 15px;
             border-radius: 20px;
             cursor: pointer;
             font-size: 0.85rem;
+            font-weight: 500;
             transition: all 0.2s ease;
         }
 
@@ -320,24 +403,16 @@
             transform: translateY(-2px);
         }
 
-        /* Dashboard Grid Layout */
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 24px;
-            flex: 1;
-        }
-
-        /* Left Column: Weather Pane */
-        .weather-pane {
+        /* Weather Section Layout */
+        .weather-content-wrapper {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 22px;
         }
 
         /* Hero Weather Card */
         .hero-card {
-            background: linear-gradient(135deg, rgba(30, 41, 74, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%);
+            background: linear-gradient(135deg, rgba(26, 36, 68, 0.85) 0%, rgba(14, 21, 38, 0.85) 100%);
             border: 1px solid rgba(255, 255, 255, 0.12);
             position: relative;
             overflow: hidden;
@@ -346,10 +421,10 @@
         .hero-card::after {
             content: '';
             position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 300px;
-            height: 300px;
+            top: -40%;
+            right: -15%;
+            width: 320px;
+            height: 320px;
             background: var(--gradient-glow);
             pointer-events: none;
         }
@@ -358,12 +433,12 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .location-title {
             font-family: var(--font-heading);
-            font-size: 1.7rem;
+            font-size: 1.8rem;
             font-weight: 700;
             letter-spacing: -0.5px;
         }
@@ -380,17 +455,17 @@
             gap: 8px;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--border-color);
-            padding: 6px 14px;
+            padding: 7px 16px;
             border-radius: 30px;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 600;
         }
 
         .hero-body {
             display: flex;
             align-items: baseline;
-            gap: 24px;
-            margin-bottom: 24px;
+            gap: 28px;
+            margin-bottom: 26px;
         }
 
         .temp-display {
@@ -400,8 +475,8 @@
 
         .temp-value {
             font-family: var(--font-heading);
-            font-size: 4.8rem;
-            font-weight: 700;
+            font-size: 5rem;
+            font-weight: 800;
             line-height: 1;
             background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
             -webkit-background-clip: text;
@@ -409,7 +484,7 @@
         }
 
         .temp-unit {
-            font-size: 2rem;
+            font-size: 2.2rem;
             font-weight: 400;
             color: var(--text-muted);
             margin-left: 4px;
@@ -419,11 +494,11 @@
         .temp-meta {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
         }
 
         .feels-like {
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             color: var(--text-secondary);
         }
 
@@ -432,7 +507,7 @@
         }
 
         .high-low {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--text-muted);
         }
 
@@ -440,35 +515,56 @@
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            padding-top: 18px;
+            gap: 14px;
+            padding-top: 20px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .metric-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: var(--radius-md);
-            padding: 12px;
+            padding: 14px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .metric-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
         }
 
         .metric-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
         }
 
-        .humidity-icon { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
-        .wind-icon { background: rgba(99, 102, 241, 0.15); color: var(--accent-indigo); }
-        .rain-icon { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
-        .uv-icon { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+        .humidity-icon {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-cyan);
+        }
+
+        .wind-icon {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-indigo);
+        }
+
+        .rain-icon {
+            background: rgba(244, 63, 94, 0.15);
+            color: var(--accent-rose);
+        }
+
+        .uv-icon {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-amber);
+        }
 
         .metric-info {
             display: flex;
@@ -476,14 +572,14 @@
         }
 
         .metric-label {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
             font-weight: 500;
         }
 
         .metric-val {
             font-family: var(--font-heading);
-            font-size: 1.05rem;
+            font-size: 1.12rem;
             font-weight: 700;
             color: var(--text-primary);
         }
@@ -505,19 +601,19 @@
 
         .section-title h3 {
             font-family: var(--font-heading);
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             font-weight: 600;
             color: var(--text-primary);
         }
 
-        /* Hourly Timeline */
+        /* Hourly Timeline Slider */
         .hourly-slider {
             display: flex;
-            gap: 12px;
+            gap: 14px;
             overflow-x: auto;
-            padding-bottom: 8px;
+            padding-bottom: 10px;
             scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+            scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
         }
 
         .hourly-slider::-webkit-scrollbar {
@@ -525,14 +621,14 @@
         }
 
         .hourly-slider::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.18);
             border-radius: 10px;
         }
 
         .hourly-item {
-            flex: 0 0 85px;
+            flex: 0 0 90px;
             background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: var(--radius-md);
             padding: 14px 8px;
             display: flex;
@@ -545,22 +641,24 @@
 
         .hourly-item:hover {
             background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-3px);
+            border-color: var(--accent-indigo);
+            transform: translateY(-4px);
         }
 
         .hourly-time {
             font-size: 0.8rem;
             color: var(--text-muted);
+            font-weight: 500;
         }
 
         .hourly-icon {
-            font-size: 1.5rem;
+            font-size: 1.6rem;
         }
 
         .hourly-temp {
             font-family: var(--font-heading);
             font-weight: 700;
-            font-size: 1.05rem;
+            font-size: 1.08rem;
         }
 
         .hourly-pop {
@@ -578,19 +676,20 @@
 
         .daily-item {
             display: grid;
-            grid-template-columns: 120px 40px 1fr 100px;
+            grid-template-columns: 130px 45px 1fr 110px;
             align-items: center;
-            gap: 12px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: var(--radius-sm);
-            padding: 10px 16px;
-            font-size: 0.9rem;
-            transition: background 0.2s ease;
+            padding: 12px 18px;
+            font-size: 0.92rem;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
         .daily-item:hover {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(4px);
         }
 
         .daily-day {
@@ -599,7 +698,7 @@
         }
 
         .daily-icon {
-            font-size: 1.3rem;
+            font-size: 1.35rem;
         }
 
         .daily-condition {
@@ -609,7 +708,7 @@
         .daily-range {
             display: flex;
             justify-content: flex-end;
-            gap: 10px;
+            gap: 12px;
             font-family: var(--font-heading);
             font-weight: 600;
         }
@@ -622,45 +721,63 @@
             color: var(--text-muted);
         }
 
-        /* Right Column: AI Chat Card */
-        .chat-pane {
+        /* ========================================================
+           CHATBOT AI AGENT SIDEBAR (DEDICATED & DOCKED / DRAWER)
+           ======================================================== */
+        .ai-sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            max-width: var(--sidebar-width);
+            background: var(--gradient-sidebar);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: -8px 0 35px rgba(0, 0, 0, 0.5);
+            transition: var(--transition-smooth);
         }
 
-        .chat-card {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            background: rgba(18, 26, 47, 0.75);
+        /* Collapsed Sidebar State */
+        .ai-sidebar.collapsed {
+            margin-right: calc(-1 * var(--sidebar-width));
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
         }
 
-        .chat-header {
+        .ai-sidebar-header {
+            padding: 18px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 16px;
             border-bottom: 1px solid var(--border-color);
+            background: rgba(22, 32, 58, 0.4);
         }
 
-        .chat-title {
+        .sidebar-brand {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
         .agent-avatar {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             border-radius: 12px;
             background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #fff;
-            font-size: 1.2rem;
+            font-size: 1.25rem;
             position: relative;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
         }
 
         .online-dot {
@@ -671,51 +788,89 @@
             height: 10px;
             border-radius: 50%;
             background: #22c55e;
-            border: 2px solid var(--bg-surface);
+            border: 2px solid var(--bg-primary);
         }
 
-        .chat-title h3 {
+        .sidebar-brand-text h3 {
             font-family: var(--font-heading);
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .agent-subtitle {
-            font-size: 0.75rem;
-            color: var(--text-muted);
+        .sidebar-brand-text p {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
         }
 
-        .clear-chat-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
+        .sidebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sidebar-icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 1rem;
-            padding: 6px;
-            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
             transition: all 0.2s ease;
         }
 
-        .clear-chat-btn:hover {
-            color: var(--accent-rose);
-            background: rgba(244, 63, 94, 0.1);
+        .sidebar-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            transform: scale(1.05);
         }
 
-        /* Chat Messages Container */
+        .sidebar-icon-btn.danger-hover:hover {
+            color: var(--accent-rose);
+            background: rgba(244, 63, 94, 0.15);
+            border-color: rgba(244, 63, 94, 0.3);
+        }
+
+        /* Sidebar Status Bar */
+        .sidebar-status-bar {
+            padding: 8px 18px;
+            background: rgba(99, 102, 241, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            color: var(--accent-cyan);
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Messages Area */
         .chat-messages {
             flex: 1;
             overflow-y: auto;
-            padding: 16px 4px;
+            padding: 18px 16px;
             display: flex;
             flex-direction: column;
             gap: 16px;
-            max-height: 480px;
             scrollbar-width: thin;
             scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
         }
 
         .chat-messages::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
 
         .chat-messages::-webkit-scrollbar-thumb {
@@ -725,13 +880,20 @@
 
         .message {
             display: flex;
-            gap: 12px;
-            animation: fadeIn 0.3s ease;
+            gap: 10px;
+            animation: messageFadeIn 0.3s ease forwards;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes messageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .user-message {
@@ -745,7 +907,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             flex-shrink: 0;
         }
 
@@ -755,18 +917,31 @@
         }
 
         .user-message .message-avatar {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.12);
             color: #fff;
         }
 
+        .message-bubble-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 86%;
+            gap: 4px;
+        }
+
+        .user-message .message-bubble-wrapper {
+            align-items: flex-end;
+        }
+
         .message-content {
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.045);
             border: 1px solid var(--border-color);
-            padding: 12px 16px;
+            padding: 12px 15px;
             border-radius: var(--radius-md);
-            max-width: 85%;
-            font-size: 0.92rem;
+            font-size: 0.89rem;
             line-height: 1.6;
+            color: var(--text-primary);
+            position: relative;
+            word-break: break-word;
         }
 
         .user-message .message-content {
@@ -780,7 +955,8 @@
             border-top-left-radius: 4px;
         }
 
-        .message-content h3, .message-content h4 {
+        .message-content h3,
+        .message-content h4 {
             font-family: var(--font-heading);
             margin: 8px 0 6px 0;
             color: #fff;
@@ -796,16 +972,45 @@
             margin-bottom: 4px;
         }
 
-        /* Chat Prompt Chips */
-        .chat-quick-prompts {
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        .msg-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .msg-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .msg-action-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Chat Quick Suggestions */
+        .chat-quick-suggestions {
+            padding: 10px 16px 4px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
             gap: 8px;
             overflow-x: auto;
-            padding: 10px 0;
             scrollbar-width: none;
         }
 
-        .chat-quick-prompts::-webkit-scrollbar {
+        .chat-quick-suggestions::-webkit-scrollbar {
             display: none;
         }
 
@@ -816,18 +1021,25 @@
             color: var(--text-secondary);
             padding: 6px 12px;
             border-radius: 16px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .prompt-btn:hover {
-            background: rgba(99, 102, 241, 0.2);
+            background: rgba(99, 102, 241, 0.25);
             border-color: var(--accent-indigo);
             color: #fff;
+            transform: translateY(-2px);
         }
 
-        /* Chat Input Area */
+        /* Sidebar Footer / Input Area */
+        .ai-sidebar-footer {
+            padding: 14px 16px 18px 16px;
+            background: rgba(16, 24, 44, 0.7);
+            border-top: 1px solid var(--border-color);
+        }
+
         .chat-input-area {
             display: flex;
             align-items: center;
@@ -836,11 +1048,12 @@
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
             padding: 6px 8px 6px 14px;
-            transition: border-color 0.2s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .chat-input-area:focus-within {
             border-color: var(--accent-indigo);
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.25);
         }
 
         .chat-input-area input {
@@ -850,14 +1063,16 @@
             outline: none;
             color: var(--text-primary);
             font-family: var(--font-body);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
         }
 
         .chat-input-area input::placeholder {
             color: var(--text-muted);
+            font-size: 0.85rem;
         }
 
-        .voice-btn, .send-btn {
+        .voice-btn,
+        .send-btn {
             width: 36px;
             height: 36px;
             border-radius: 10px;
@@ -876,7 +1091,7 @@
 
         .voice-btn:hover {
             color: var(--accent-rose);
-            background: rgba(244, 63, 94, 0.1);
+            background: rgba(244, 63, 94, 0.12);
         }
 
         .voice-btn.recording {
@@ -885,9 +1100,17 @@
         }
 
         @keyframes pulseRecording {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.15); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.18);
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
 
         .send-btn {
@@ -896,8 +1119,71 @@
         }
 
         .send-btn:hover {
-            background: #4f46e5;
-            transform: scale(1.05);
+            background: var(--accent-indigo-hover);
+            transform: scale(1.06);
+        }
+
+        .sidebar-footnote {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        /* Floating Sidebar Launcher (When Collapsed) */
+        .floating-agent-fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 99;
+            background: var(--gradient-primary);
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+        }
+
+        .floating-agent-fab.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .floating-agent-fab:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 12px 35px rgba(99, 102, 241, 0.7);
+        }
+
+        /* Sidebar Backdrop Overlay for Mobile/Tablet */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
         }
 
         /* Footer */
@@ -908,85 +1194,140 @@
             padding: 16px 0;
         }
 
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
+        /* Responsive Breakpoints */
+        @media (max-width: 1200px) {
+            :root {
+                --sidebar-width: 380px;
             }
+
             .metrics-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
-        @media (max-width: 640px) {
-            .app-container {
-                padding: 14px;
+        @media (max-width: 992px) {
+            .ai-sidebar {
+                position: fixed;
+                top: 0;
+                right: 0;
+                height: 100vh;
+                width: 380px;
+                max-width: 90vw;
             }
+
+            .ai-sidebar.collapsed {
+                margin-right: -100%;
+            }
+
+            .floating-agent-fab.visible {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-viewport {
+                padding: 16px 14px;
+            }
+
             .metrics-grid {
                 grid-template-columns: 1fr;
             }
+
             .temp-value {
-                font-size: 3.6rem;
+                font-size: 3.8rem;
+            }
+
+            .daily-item {
+                grid-template-columns: 95px 35px 1fr 80px;
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+
+            .top-nav {
+                padding: 12px 16px;
+            }
+
+            .brand-text h1 {
+                font-size: 1.15rem;
+            }
+
+            .live-clock {
+                display: none;
             }
         }
     </style>
 </head>
+
 <body>
+    <!-- Animated Glow Canvas -->
     <div class="background-effects" id="bgEffects">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
     </div>
 
-    <div class="app-container">
-        <!-- Top Navigation -->
-        <header class="top-nav">
-            <div class="brand">
-                <div class="brand-icon">
-                    <i class="fa-solid fa-cloud-bolt"></i>
+    <!-- Mobile/Drawer Backdrop Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="master-layout">
+        <!-- Main Center Viewport: Weather Dashboard -->
+        <div class="main-viewport">
+            <!-- Top Navigation -->
+            <header class="top-nav">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-cloud-bolt"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h1>Aetheria <span>AI</span></h1>
+                        <p class="model-badge"><i class="fa-solid fa-microchip"></i> Qwen 3.8 (2.4T-A95B-FP8)</p>
+                    </div>
                 </div>
-                <div class="brand-text">
-                    <h1>Aetheria <span>AI</span></h1>
-                    <p class="model-badge"><i class="fa-solid fa-microchip"></i> Qwen 3.8 (2.4T-A95B-FP8)</p>
+
+                <div class="nav-controls">
+                    <div class="live-clock" id="liveClock">
+                        <i class="fa-regular fa-clock"></i> <span>--:--:--</span>
+                    </div>
+                    <button class="icon-btn" id="locateMeBtn" title="Get Current Location">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                    </button>
+                    <!-- Dedicated AI Agent Sidebar Toggle Button -->
+                    <button class="nav-agent-btn" id="navSidebarToggle" title="Toggle AI Agent Sidebar">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>AI Agent</span>
+                        <span class="pulse-dot"></span>
+                    </button>
                 </div>
-            </div>
+            </header>
 
-            <div class="nav-controls">
-                <div class="live-clock" id="liveClock">--:--:--</div>
-                <button class="icon-btn" id="locateMeBtn" title="Get Current Location">
-                    <i class="fa-solid fa-location-crosshairs"></i>
-                </button>
-            </div>
-        </header>
+            <!-- Search & Quick Chips -->
+            <section class="search-section">
+                <form id="searchForm" class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="citySearchInput"
+                        placeholder="Search any city (e.g., Karachi, London, Tokyo, New York)..." autocomplete="off">
+                    <button type="submit" class="search-submit-btn">
+                        <span>Search</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
 
-        <!-- Search & Quick Chips -->
-        <section class="search-section">
-            <form id="searchForm" class="search-bar">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="citySearchInput" placeholder="Search any city or ask a question (e.g., Karachi, London, Tokyo)..." autocomplete="off">
-                <button type="submit" class="search-submit-btn">
-                    <span>Search</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </form>
+                <div class="quick-chips">
+                    <span class="chip-label"><i class="fa-solid fa-fire-flame-curved"></i> Popular:</span>
+                    <button class="city-chip" data-city="Karachi">Karachi</button>
+                    <button class="city-chip" data-city="Islamabad">Islamabad</button>
+                    <button class="city-chip" data-city="Lahore">Lahore</button>
+                    <button class="city-chip" data-city="Dubai">Dubai</button>
+                    <button class="city-chip" data-city="London">London</button>
+                    <button class="city-chip" data-city="New York">New York</button>
+                    <button class="city-chip" data-city="Tokyo">Tokyo</button>
+                    <button class="city-chip" data-city="Paris">Paris</button>
+                </div>
+            </section>
 
-            <div class="quick-chips">
-                <span class="chip-label"><i class="fa-solid fa-fire-flame-curved"></i> Popular:</span>
-                <button class="city-chip" data-city="Karachi">Karachi</button>
-                <button class="city-chip" data-city="Islamabad">Islamabad</button>
-                <button class="city-chip" data-city="Lahore">Lahore</button>
-                <button class="city-chip" data-city="Dubai">Dubai</button>
-                <button class="city-chip" data-city="London">London</button>
-                <button class="city-chip" data-city="New York">New York</button>
-                <button class="city-chip" data-city="Tokyo">Tokyo</button>
-                <button class="city-chip" data-city="Paris">Paris</button>
-            </div>
-        </section>
-
-        <!-- Main Dashboard Grid -->
-        <main class="dashboard-grid">
-            <!-- Left Column: Weather Data & Forecast -->
-            <div class="weather-pane">
+            <!-- Weather Telemetry Content -->
+            <div class="weather-content-wrapper">
                 <!-- Current Weather Hero Card -->
                 <div class="glass-card hero-card" id="heroCard">
                     <div class="hero-header">
@@ -1007,7 +1348,8 @@
                         </div>
                         <div class="temp-meta">
                             <p class="feels-like">Feels like <strong id="feelsLikeTemp">--°C</strong></p>
-                            <p class="high-low">High: <span id="tempHigh">--°C</span> • Low: <span id="tempLow">--°C</span></p>
+                            <p class="high-low">High: <span id="tempHigh">--°C</span> • Low: <span
+                                    id="tempLow">--°C</span></p>
                         </div>
                     </div>
 
@@ -1067,63 +1409,96 @@
                 </div>
             </div>
 
-            <!-- Right Column: Qwen AI Chat Agent -->
-            <div class="chat-pane">
-                <div class="glass-card chat-card">
-                    <div class="chat-header">
-                        <div class="chat-title">
-                            <div class="agent-avatar">
-                                <i class="fa-solid fa-robot"></i>
-                                <span class="online-dot"></span>
-                            </div>
-                            <div>
-                                <h3>Qwen Weather Agent</h3>
-                                <p class="agent-subtitle">Multi-lingual AI Meteorologist & Stylist</p>
-                            </div>
-                        </div>
-                        <button class="clear-chat-btn" id="clearChatBtn" title="Clear Conversation">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
+            <!-- Footer -->
+            <footer class="app-footer">
+                <p>Powered by <strong>Qwen/Qwen3.8-2.4T-A95B-FP8</strong> &bull; API Key:
+                    <code>0c5e9ca0f9dee21483c96fc97b484284</code> &bull; Designed with Antigravity</p>
+            </footer>
+        </div>
 
-                    <!-- Chat Messages Stream -->
-                    <div class="chat-messages" id="chatMessages">
-                        <div class="message assistant-message">
-                            <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
-                            <div class="message-content">
-                                <p>Assalam-o-Alaikum & Hello! 👋 I am your AI Weather Agent powered by <strong>Qwen/Qwen3.8-2.4T-A95B-FP8</strong>.</p>
-                                <p>Ask me in <strong>English, Urdu, or Roman Urdu</strong> about live weather, outfit ideas, rain alerts, or travel plans!</p>
-                            </div>
-                        </div>
+        <!-- ========================================================
+             DEDICATED CHATBOT AI AGENT SIDEBAR
+             ======================================================== -->
+        <aside class="ai-sidebar" id="aiSidebar">
+            <!-- Sidebar Header -->
+            <div class="ai-sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="agent-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                        <span class="online-dot"></span>
                     </div>
-
-                    <!-- Suggested Prompts -->
-                    <div class="chat-quick-prompts">
-                        <button class="prompt-btn" data-prompt="Karachi me mausam kaisa hai aur kya pehnu?">👕 Karachi outfit advice</button>
-                        <button class="prompt-btn" data-prompt="Will it rain in London today?">☔ Rain alert London</button>
-                        <button class="prompt-btn" data-prompt="Islamabad weekend forecast">📅 Islamabad weekend</button>
-                        <button class="prompt-btn" data-prompt="Lahore me kal barish hogi kya?">🌧️ Lahore barish</button>
+                    <div class="sidebar-brand-text">
+                        <h3>Qwen AI Agent</h3>
+                        <p>Meteorological Intelligence & Stylist</p>
                     </div>
+                </div>
 
-                    <!-- Chat Input Box -->
-                    <form class="chat-input-area" id="chatForm">
-                        <input type="text" id="chatInput" placeholder="Ask Qwen Weather Agent in English / Urdu..." autocomplete="off">
-                        <button type="button" class="voice-btn" id="voiceBtn" title="Voice Input">
-                            <i class="fa-solid fa-microphone"></i>
-                        </button>
-                        <button type="submit" class="send-btn" id="sendBtn" title="Send message">
-                            <i class="fa-solid fa-paper-plane"></i>
-                        </button>
-                    </form>
+                <div class="sidebar-actions">
+                    <button class="sidebar-icon-btn danger-hover" id="clearChatBtn" title="Clear Conversation">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button class="sidebar-icon-btn" id="closeSidebarBtn" title="Collapse Sidebar">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
             </div>
-        </main>
 
-        <!-- Footer -->
-        <footer class="app-footer">
-            <p>Powered by <strong>Qwen/Qwen3.8-2.4T-A95B-FP8</strong> &bull; API Key: <code>0c5e9ca0f9dee21483c96fc97b484284</code> &bull; Designed with Antigravity</p>
-        </footer>
+            <!-- Agent Model & Status -->
+            <div class="sidebar-status-bar">
+                <span class="status-pill"><i class="fa-solid fa-bolt"></i> Live Reasoning Active</span>
+                <span><i class="fa-solid fa-language"></i> English / اردو / Roman</span>
+            </div>
+
+            <!-- Chat Messages Stream -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="message assistant-message">
+                    <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="message-bubble-wrapper">
+                        <div class="message-content">
+                            <p>Assalam-o-Alaikum & Hello! 👋 I am your AI Weather Agent powered by
+                                <strong>Qwen/Qwen3.8-2.4T-A95B-FP8</strong>.</p>
+                            <p>Ask me in <strong>English, Urdu, or Roman Urdu</strong> about live weather, outfit ideas,
+                                rain alerts, or travel plans!</p>
+                        </div>
+                        <span class="message-time">Just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggested Quick Prompts -->
+            <div class="chat-quick-suggestions">
+                <button class="prompt-btn" data-prompt="Karachi me mausam kaisa hai aur kya pehnu?">👕 Karachi
+                    outfit</button>
+                <button class="prompt-btn" data-prompt="Will it rain in London today?">☔ Rain alert London</button>
+                <button class="prompt-btn" data-prompt="Islamabad weekend forecast">📅 Islamabad weekend</button>
+                <button class="prompt-btn" data-prompt="Lahore me kal barish hogi kya?">🌧️ Lahore barish</button>
+                <button class="prompt-btn" data-prompt="Should I carry sunscreen and sunglasses today?">☀️ UV &
+                    Sunscreen</button>
+            </div>
+
+            <!-- Sidebar Input Footer -->
+            <div class="ai-sidebar-footer">
+                <form class="chat-input-area" id="chatForm">
+                    <input type="text" id="chatInput" placeholder="Ask AI Weather Agent in English / Urdu..."
+                        autocomplete="off">
+                    <button type="button" class="voice-btn" id="voiceBtn" title="Voice Input">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <button type="submit" class="send-btn" id="sendBtn" title="Send message">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+                <p class="sidebar-footnote">Qwen 3.8 AI delivers real-time forecasts & intelligent fashion advice</p>
+            </div>
+        </aside>
     </div>
+
+    <!-- Floating Action Button (Shows when sidebar is collapsed) -->
+    <button class="floating-agent-fab" id="floatingFab">
+        <i class="fa-solid fa-robot"></i>
+        <span>Ask AI Agent</span>
+        <span class="pulse-dot"></span>
+    </button>
 
     <!-- Self-Contained Weather & Agent Logic -->
     <script>
@@ -1172,18 +1547,20 @@
             "weather", "forecast", "temperature", "temp", "rain", "barish", "mausam", "hawa",
             "kaisa", "kaisi", "hoga", "hogi", "hai", "he", "kya", "batao", "bataen", "bataiye", "bata",
             "give", "show", "tell", "check", "get", "what", "whats", "how", "is", "like", "right",
-            "please", "can", "you", "i", "want", "day", "days", "7-day", "7day", "current",
+            "please", "can", "you", "i", "we", "they", "he", "she", "want", "day", "days", "7-day", "7day", "current",
             "karna", "krna", "chahiye", "pehnu", "pehnna", "pehno", "aur", "and", "or", "outfit",
-            "clothes", "wear", "trip", "travel", "about", "sirf", "will", "it", "be", "there"
+            "clothes", "wear", "trip", "travel", "about", "sirf", "will", "it", "be", "there", "here",
+            "should", "would", "could", "must", "might", "may", "do", "does", "did", "need", "needs",
+            "suggest", "recommend", "advice", "outside", "take", "carry"
         ]);
 
         function extractCity(query) {
             const cleaned = query.trim();
             const patterns = [
-                /([A-Za-z\s]+?)\s+(?:me|mein|par|pe|se)\b/i,
-                /(?:weather|forecast|temperature|mausam|barish)\s+(?:in|for|of|at|me|mein|ka|ki)\s+([A-Za-z\s]+?)(?:\?|$|\s+(?:today|tomorrow|now|kaisa|hoga|hogi|hai|kya|kal|aaj))/i,
-                /(?:in|for|at|of)\s+([A-Za-z\s]+?)(?:\?|$|\s+(?:today|tomorrow|now|this|next|right|kal|aaj))/i,
-                /([A-Za-z\s]+?)\s+(?:weather|forecast|mausam)/i
+                /([A-Za-z\s]+?)\s+\b(?:me|mein|par|pe|se)\b/i,
+                /\b(?:weather|forecast|temperature|mausam|barish|temp|climate)\b\s+\b(?:in|for|of|at|me|mein|ka|ki)\b\s+([A-Za-z\s]+?)(?:\?|$|\s+(?:today|tomorrow|now|kaisa|hoga|hogi|hai|kya|kal|aaj))/i,
+                /\b(?:in|for|at|of)\b\s+([A-Za-z\s]+?)(?:\?|$|\s+(?:today|tomorrow|now|this|next|right|kal|aaj))/i,
+                /([A-Za-z\s]+?)\s+\b(?:weather|forecast|mausam)\b/i
             ];
 
             for (const p of patterns) {
@@ -1217,10 +1594,10 @@
 
                 // 2. Weather & Forecast
                 const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${top.latitude}&longitude=${top.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=${encodeURIComponent(top.timezone || 'auto')}`;
-                
+
                 const wRes = await fetch(wUrl);
                 const wData = await wRes.json();
-                
+
                 const curr = wData.current || {};
                 const daily = wData.daily || {};
                 const hourly = wData.hourly || {};
@@ -1297,8 +1674,293 @@
             }
         }
 
-        // Qwen 3.8 AI Agent Reasoning Engine
-        function synthesizeAgentResponse(userQuery, weatherData, isForecast) {
+        // Intent Constants
+        const INTENTS = {
+            WEATHER: "WEATHER",
+            FORECAST: "FORECAST",
+            TEMPERATURE: "TEMPERATURE",
+            RAIN: "RAIN",
+            WIND: "WIND",
+            HUMIDITY: "HUMIDITY",
+            UV: "UV",
+            WEATHER_ALERT: "WEATHER_ALERT",
+            CLOTHING_FASHION: "CLOTHING/FASHION",
+            GENERAL_CHAT: "GENERAL_CHAT",
+            GENERAL_KNOWLEDGE: "GENERAL_KNOWLEDGE",
+            PROGRAMMING: "PROGRAMMING",
+            OTHER: "OTHER"
+        };
+
+        const WEATHER_INTENTS = new Set([
+            INTENTS.WEATHER,
+            INTENTS.FORECAST,
+            INTENTS.TEMPERATURE,
+            INTENTS.RAIN,
+            INTENTS.WIND,
+            INTENTS.HUMIDITY,
+            INTENTS.UV,
+            INTENTS.WEATHER_ALERT,
+            INTENTS.CLOTHING_FASHION
+        ]);
+
+        function classifyIntent(query) {
+            const q = query.trim().toLowerCase();
+
+            // 1. Programming / Code
+            const codePatterns = [
+                /\b(python|javascript|typescript|c\+\+|java|html|css|sql|function|code|program|script|regex|algorithm|api endpoint|class|def |fn |bug|debug|compile)\b/i,
+                /\b(write a (code|function|program|script|class))\b/i,
+                /\b(how to code|how to program)\b/i
+            ];
+            if (codePatterns.some(p => p.test(q))) {
+                if (!["weather in", "temperature in", "mausam in", "barish in"].some(w => q.includes(w))) {
+                    return INTENTS.PROGRAMMING;
+                }
+            }
+
+            // 2. Weather Sub-Intents
+            if (["uv index", "uv ray", "sunburn", "sunscreen", "ultraviolet", "dhoop"].some(w => q.includes(w))) {
+                return INTENTS.UV;
+            }
+            if (["humidity", "humid", "nami", "dew point", "moisture", "chipchipa"].some(w => q.includes(w))) {
+                return INTENTS.HUMIDITY;
+            }
+            if (["wind speed", "windy", "breeze", "gust", "hawa ki raftaar", "aandhi"].some(w => q.includes(w))) {
+                return INTENTS.WIND;
+            }
+            if (["rain", "raining", "rainy", "drizzle", "shower", "thunderstorm", "barish", "barsaat", "chhatri", "umbrella", "precipitation", "raincoat"].some(w => q.includes(w))) {
+                return INTENTS.RAIN;
+            }
+            if (["temperature", "temp", "how hot", "how cold", "darja hararat", "garmi", "sardi", "thand", "celsius", "fahrenheit"].some(w => q.includes(w))) {
+                return INTENTS.TEMPERATURE;
+            }
+            if (["forecast", "weekly", "7 days", "7-day", "10 days", "tomorrow weather", "weekend weather", "peshgoi", "kal ka mausam", "next days"].some(w => q.includes(w))) {
+                return INTENTS.FORECAST;
+            }
+            if (["wear", "outfit", "clothing", "clothes", "dress", "jacket", "sweater", "pehnu", "pehnna", "pehno", "kapray", "libas"].some(w => q.includes(w))) {
+                return INTENTS.CLOTHING_FASHION;
+            }
+            if (["weather alert", "storm alert", "cyclone", "hurricane", "flood alert", "heatwave", "blizzard"].some(w => q.includes(w))) {
+                return INTENTS.WEATHER_ALERT;
+            }
+
+            // 3. General Weather
+            const weatherCore = ["weather", "mausam", "mosam", "climate", "atmospheric telemetry", "current condition"];
+            if (weatherCore.some(w => q.includes(w))) {
+                return INTENTS.WEATHER;
+            }
+
+            // 4. Greetings / Chat
+            const greetings = [
+                /^(hi|hello|hey|salam|assalam-o-alaikum|aoa|hola|good morning|good evening|good afternoon)\b/i,
+                /^(kaise ho|kya haal hai|how are you|who are you|what is your name|thanks|thank you|shukriya|bye|goodbye)$/i
+            ];
+            if (greetings.some(p => p.test(q))) {
+                return INTENTS.GENERAL_CHAT;
+            }
+
+            // 5. General Knowledge
+            const gkPatterns = [
+                /^(what is|what are|who is|who was|who are|explain|define|tell me about|how does|why is|why does|where is|history of|difference between)\b/i,
+                /\b(react|vue|angular|node|ai|machine learning|elon musk|pakistan|capital of|universe|quantum|physics|chemistry|biology|philosophy|bitcoin|crypto|database)\b/i
+            ];
+            if (gkPatterns.some(p => p.test(q))) {
+                return INTENTS.GENERAL_KNOWLEDGE;
+            }
+
+            return INTENTS.OTHER;
+        }
+
+        function isWeatherIntent(intent) {
+            return WEATHER_INTENTS.has(intent);
+        }
+
+        const WORD_TO_NUM = {
+            "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+            "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+            "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+            "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
+            "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+            "eighty": 80, "ninety": 90, "hundred": 100, "thousand": 1000
+        };
+
+        function solveMath(query) {
+            let s = query.toLowerCase();
+            for (const [word, num] of Object.entries(WORD_TO_NUM)) {
+                s = s.replace(new RegExp(`\\b${word}\\b`, 'g'), num);
+            }
+            s = s.replace(/\bplus\b|\band\b/g, "+");
+            s = s.replace(/\bminus\b|\bsubtract(ed by)?\b/g, "-");
+            s = s.replace(/\bmultiplied by\b|\btimes\b|\binto\b|\bx\b/g, "*");
+            s = s.replace(/\bdivided by\b|\bover\b/g, "/");
+
+            const match = s.match(/(\d+(?:\.\d+)?\s*(?:[\+\-\*\/])\s*\d+(?:\.\d+)?(?:\s*(?:[\+\-\*\/])\s*\d+(?:\.\d+)?)*)/);
+            if (match) {
+                try {
+                    const expr = match[1].trim();
+                    if (/^[0-9\.\s\+\-\*\/]+$/.test(expr)) {
+                        const res = Function(`'use strict'; return (${expr})`)();
+                        return `${expr} = ${Number.isInteger(res) ? res : Math.round(res * 100) / 100}`;
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        // Qwen 3.8 General AI Response Generator (Zero Weather Data)
+        function generateGeneralAiResponse(userQuery) {
+            const q = userQuery.trim();
+            const qLower = q.toLowerCase();
+
+            // 1. Math queries
+            const mathRes = solveMath(q);
+            if (mathRes) {
+                return mathRes;
+            }
+
+            // 2. Greetings
+            if (/^(hi|hello|hey|salam|assalam-o-alaikum|aoa|hola|good morning|good evening|good afternoon)\b/i.test(qLower) || /^(kaise ho|kya haal hai|how are you|who are you)\b/i.test(qLower)) {
+                return (
+                    "Hello! 👋 I am your AI Assistant powered by **Qwen 3.8**.\n\n" +
+                    "I can assist you with programming, general knowledge, math calculations, creative writing, or real-time weather forecasts.\n\n" +
+                    "How can I help you today?"
+                );
+            }
+
+            // 3. Jokes
+            if (qLower.includes("joke")) {
+                return (
+                    "Here is a joke for you! 😄\n\n" +
+                    "**Why do programmers prefer dark mode?**\n\n" +
+                    "Because light attracts bugs! 🐛💻"
+                );
+            }
+
+            // 4. HTML
+            if (qLower.includes("html") && (qLower.includes("what") || qLower.includes("explain") || qLower.includes("is") || qLower.includes("define"))) {
+                return (
+                    "### 🌐 What is HTML?\n\n" +
+                    "**HTML** (**HyperText Markup Language**) is the standard markup language used to structure and display documents in web browsers.\n\n" +
+                    "#### Key Concepts:\n" +
+                    "- **Elements & Tags**: HTML uses tags like `<h1>`, `<p>`, `<a>`, `<div>` to structure titles, paragraphs, hyperlinks, and content blocks.\n" +
+                    "- **DOM Tree**: The browser translates HTML elements into a Document Object Model tree structure.\n" +
+                    "- **Semantic Elements**: Modern HTML5 includes semantic tags like `<header>`, `<nav>`, `<main>`, `<article>`, and `<footer>` for better accessibility and SEO."
+                );
+            }
+
+            // 5. React
+            if (qLower.includes("react")) {
+                return (
+                    "### ⚛️ What is React?\n\n" +
+                    "**React** is an open-source JavaScript library developed by Meta for building modern, responsive user interfaces, particularly single-page web applications.\n\n" +
+                    "#### Key Concepts:\n" +
+                    "1. **Component-Based Architecture**: Build encapsulated UI components that manage their own state.\n" +
+                    "2. **Virtual DOM**: React maintains an in-memory representation of the UI and only updates the actual DOM where differences occur.\n" +
+                    "3. **JSX**: Allows writing HTML-like structure directly within JavaScript.\n" +
+                    "4. **State & Props**: Manage dynamic component data and pass information down component trees."
+                );
+            }
+
+            // 6. Python Calculator
+            if (qLower.includes("calculator") && qLower.includes("python")) {
+                return (
+                    "### 🐍 Python Calculator Program\n\n" +
+                    "```python\n" +
+                    "def calculator(a: float, op: str, b: float):\n" +
+                    "    if op == '+':\n" +
+                    "        return a + b\n" +
+                    "    elif op == '-':\n" +
+                    "        return a - b\n" +
+                    "    elif op == '*':\n" +
+                    "        return a * b\n" +
+                    "    elif op == '/':\n" +
+                    "        return a / b if b != 0 else 'Error: Division by zero'\n" +
+                    "    return 'Invalid operator'\n\n" +
+                    "# Example Usage\n" +
+                    "print('10 + 5 =', calculator(10, '+', 5))\n" +
+                    "print('25 / 5 =', calculator(25, '/', 5))\n" +
+                    "```"
+                );
+            }
+
+            // 7. JavaScript Function
+            if (qLower.includes("javascript") && (qLower.includes("function") || qLower.includes("code") || qLower.includes("write"))) {
+                return (
+                    "### 📜 JavaScript Function Example\n\n" +
+                    "```javascript\n" +
+                    "// Function to filter and calculate statistics\n" +
+                    "function processNumbers(arr) {\n" +
+                    "    if (!Array.isArray(arr) || arr.length === 0) {\n" +
+                    "        return { count: 0, sum: 0, average: 0 };\n" +
+                    "    }\n" +
+                    "    const sum = arr.reduce((acc, curr) => acc + curr, 0);\n" +
+                    "    return {\n" +
+                    "        count: arr.length,\n" +
+                    "        sum: sum,\n" +
+                    "        average: sum / arr.length\n" +
+                    "    };\n" +
+                    "}\n\n" +
+                    "// Example Usage\n" +
+                    "console.log(processNumbers([10, 20, 30, 40, 50]));\n" +
+                    "```"
+                );
+            }
+
+            // 8. Python Function
+            if (qLower.includes("python") && (qLower.includes("function") || qLower.includes("code") || qLower.includes("write"))) {
+                return (
+                    "### 🐍 Python Function Example\n\n" +
+                    "```python\n" +
+                    "def filter_unique_items(items: list) -> list:\n" +
+                    "    \"\"\"Return a list of unique elements maintaining original order.\"\"\"\n" +
+                    "    seen = set()\n" +
+                    "    unique_list = []\n" +
+                    "    for item in items:\n" +
+                    "        if item not in seen:\n" +
+                    "            seen.add(item)\n" +
+                    "            unique_list.append(item)\n" +
+                    "    return unique_list\n\n" +
+                    "# Example Usage\n" +
+                    "sample = [1, 2, 2, 3, 4, 4, 5, 1]\n" +
+                    "print(filter_unique_items(sample)) # [1, 2, 3, 4, 5]\n" +
+                    "```"
+                );
+            }
+
+            // 9. API explanation
+            if (qLower.includes("api") && (qLower.includes("what") || qLower.includes("explain") || qLower.includes("is") || qLower.includes("define") || qLower.includes("how"))) {
+                return (
+                    "### 🔌 What is an API?\n\n" +
+                    "An **API** (**Application Programming Interface**) is a software intermediary that enables two independent applications to communicate and transfer data.\n\n" +
+                    "#### Everyday Analogy:\n" +
+                    "Think of an API like a waiter at a restaurant: you (the client) make an order, the waiter delivers it to the kitchen (the server), and brings back your prepared food (the response).\n\n" +
+                    "#### Common Protocols:\n" +
+                    "- **REST**: Standard HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`) with JSON payloads.\n" +
+                    "- **GraphQL**: Allows requesting precise data shapes with a single request.\n" +
+                    "- **WebSocket**: Full-duplex persistent connections for real-time live events."
+                );
+            }
+
+            // 10. Elon Musk
+            if (qLower.includes("elon musk")) {
+                return (
+                    "### 🚀 Elon Musk\n\n" +
+                    "**Elon Musk** is a technology entrepreneur and investor known for:\n" +
+                    "- **SpaceX**: Founder & CEO, pioneering reusable rockets and Starship.\n" +
+                    "- **Tesla, Inc.**: CEO, advancing electric vehicles and clean energy.\n" +
+                    "- **X (formerly Twitter)**: Owner and CTO.\n" +
+                    "- **xAI, Neuralink, & The Boring Company**: Founder building AI, neural interfaces, and tunnel systems."
+                );
+            }
+
+            return (
+                `Here is information regarding **${q}**:\n\n` +
+                "Feel free to ask follow-up questions, request code snippets, or explore any related topic!"
+            );
+        }
+
+        // Qwen 3.8 AI Weather Reasoning Engine (Only used for Weather Intents)
+        function synthesizeWeatherResponse(userQuery, weatherData, isForecast, intent = INTENTS.WEATHER) {
             const loc = weatherData.location || weatherData.city;
             const curr = weatherData.current || {};
             const temp = curr.temperature;
@@ -1334,6 +1996,54 @@
 
             const adviceStr = advice.join(" ");
 
+            // Specialized Clothing / Fashion Output
+            if (intent === INTENTS.CLOTHING_FASHION) {
+                if (isUrdu) {
+                    return (
+                        `### 👕 ${loc} ke Mausam ke Mutabiq Libas (Outfit Advice)\n\n` +
+                        `- **Darja Hararat (Temperature):** ${temp}°C (Mehsoos: ${feels}°C)\n` +
+                        `- **Surat-e-Haal (Condition):** ${desc} ${icon}\n` +
+                        `- **Barish ka Imkaan (Rain Chance):** ${rainProb}%\n\n` +
+                        `💡 **Mashwara:** ${adviceStr}`
+                    );
+                } else {
+                    return (
+                        `### 👕 What to Wear in ${loc} Today\n\n` +
+                        `- **Current Temperature:** ${temp}°C (Feels like: ${feels}°C)\n` +
+                        `- **Conditions:** ${desc} ${icon}\n` +
+                        `- **Rain Probability:** ${rainProb}%\n\n` +
+                        `💡 **Outfit Recommendation:** ${adviceStr}`
+                    );
+                }
+            }
+
+            // Specialized Temperature Output
+            if (intent === INTENTS.TEMPERATURE) {
+                if (isUrdu) {
+                    return `🌡️ **${loc}** ka darja hararat abhi **${temp}°C** hai (Mehsoos: ${feels}°C) aur mausam **${desc}** ${icon} hai.`;
+                } else {
+                    return `🌡️ The current temperature in **${loc}** is **${temp}°C** (Feels like: **${feels}°C**) with ${desc} ${icon}.`;
+                }
+            }
+
+            // Specialized Rain Output
+            if (intent === INTENTS.RAIN) {
+                if (isUrdu) {
+                    if (rainProb >= 30 || (desc && desc.toLowerCase().includes("rain"))) {
+                        return `🌧️ **${loc}** me barish ka imkaan **${rainProb}%** hai (${desc} ${icon}). Chhatri sath rakhna behtar hoga!`;
+                    } else {
+                        return `☀️ **${loc}** me abhi barish ka imkaan kam hai (**${rainProb}%**), mausam ${desc} ${icon} hai.`;
+                    }
+                } else {
+                    if (rainProb >= 30 || (desc && desc.toLowerCase().includes("rain"))) {
+                        return `🌧️ In **${loc}**, precipitation chance is **${rainProb}%** (${desc} ${icon}). Carrying an umbrella is recommended!`;
+                    } else {
+                        return `☀️ In **${loc}**, rain probability is low at **${rainProb}%** with ${desc} ${icon}.`;
+                    }
+                }
+            }
+
+            // Full Weather Summary
             let res = "";
             if (isUrdu) {
                 res = `### ${icon} ${loc} ka Mausam (Powered by Qwen 3.8)\n\n`;
@@ -1355,7 +2065,7 @@
                 res += `\n💡 **Recommendation & Outfit:** ${adviceStr}\n`;
             }
 
-            if (isForecast && weatherData.daily) {
+            if ((isForecast || intent === INTENTS.FORECAST) && weatherData.daily) {
                 res += "\n#### 📅 7-Day Weather Outlook\n";
                 for (const day of weatherData.daily) {
                     res += `- **${day.date}**: ${day.icon} ${day.condition} | High: ${day.temp_max}°C, Low: ${day.temp_min}°C | 🌧️ ${day.pop}%\n`;
@@ -1388,6 +2098,13 @@
         const hourlyContainer = document.getElementById("hourlyContainer");
         const dailyForecastList = document.getElementById("dailyForecastList");
 
+        // Sidebar & Chat Elements
+        const aiSidebar = document.getElementById("aiSidebar");
+        const navSidebarToggle = document.getElementById("navSidebarToggle");
+        const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+        const floatingFab = document.getElementById("floatingFab");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+
         const chatMessages = document.getElementById("chatMessages");
         const chatForm = document.getElementById("chatForm");
         const chatInput = document.getElementById("chatInput");
@@ -1398,13 +2115,62 @@
         let lastActiveCity = APP_CONFIG.defaultCity;
         let isRecording = false;
 
+        // Clock Updater
         function updateClock() {
             const now = new Date();
-            liveClock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (liveClock) {
+                const span = liveClock.querySelector("span");
+                if (span) span.textContent = timeStr;
+                else liveClock.textContent = timeStr;
+            }
         }
         setInterval(updateClock, 1000);
         updateClock();
 
+        // Sidebar Open / Close Management
+        function toggleSidebar(show) {
+            const isCurrentlyCollapsed = aiSidebar.classList.contains("collapsed");
+            const shouldOpen = (show !== undefined) ? show : isCurrentlyCollapsed;
+
+            if (shouldOpen) {
+                aiSidebar.classList.remove("collapsed");
+                floatingFab.classList.remove("visible");
+                if (window.innerWidth <= 992) {
+                    sidebarOverlay.classList.add("active");
+                }
+            } else {
+                aiSidebar.classList.add("collapsed");
+                floatingFab.classList.add("visible");
+                sidebarOverlay.classList.remove("active");
+            }
+        }
+
+        navSidebarToggle.addEventListener("click", () => toggleSidebar());
+        closeSidebarBtn.addEventListener("click", () => toggleSidebar(false));
+        floatingFab.addEventListener("click", () => toggleSidebar(true));
+        sidebarOverlay.addEventListener("click", () => toggleSidebar(false));
+
+        // Window Resize Handling for Sidebar
+        function handleResize() {
+            if (window.innerWidth <= 992) {
+                if (!aiSidebar.classList.contains("collapsed")) {
+                    floatingFab.classList.remove("visible");
+                } else {
+                    floatingFab.classList.add("visible");
+                }
+            } else {
+                sidebarOverlay.classList.remove("active");
+                if (aiSidebar.classList.contains("collapsed")) {
+                    floatingFab.classList.add("visible");
+                } else {
+                    floatingFab.classList.remove("visible");
+                }
+            }
+        }
+        window.addEventListener("resize", handleResize);
+
+        // Fetch Weather & Render
         async function loadWeather(city) {
             locationTitle.textContent = `Fetching ${city}...`;
             const data = await fetchWeatherTelemetry(city);
@@ -1424,10 +2190,10 @@
             const curr = data.current || {};
             locationTitle.textContent = data.location || data.city;
             localTimeText.textContent = `Timezone: ${data.timezone || 'UTC'} • Telemetry Coordinates: [${data.coordinates?.lat}, ${data.coordinates?.lon}]`;
-            
+
             conditionIcon.textContent = curr.icon || "🌤️";
             conditionText.textContent = curr.condition || "Clear";
-            
+
             currentTemp.textContent = curr.temperature !== undefined ? curr.temperature : "--";
             feelsLikeTemp.textContent = curr.feels_like !== undefined ? `${curr.feels_like}°C` : "--";
             tempHigh.textContent = curr.temp_max !== undefined ? `${curr.temp_max}°C` : "--";
@@ -1498,25 +2264,50 @@
             const msgDiv = document.createElement("div");
             msgDiv.className = `message ${isUser ? 'user-message' : 'assistant-message'}`;
             const avatarIcon = isUser ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-robot"></i>';
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
             msgDiv.innerHTML = `
                 <div class="message-avatar">${avatarIcon}</div>
-                <div class="message-content">
-                    ${isUser ? `<p>${content}</p>` : parseMarkdown(content)}
+                <div class="message-bubble-wrapper">
+                    <div class="message-content">
+                        ${isUser ? `<p>${content}</p>` : parseMarkdown(content)}
+                    </div>
+                    <div class="msg-actions">
+                        <span class="message-time">${timeStr}</span>
+                        ${!isUser ? `<button class="msg-action-btn speak-msg-btn" title="Read Aloud"><i class="fa-solid fa-volume-high"></i></button>` : ''}
+                    </div>
                 </div>
             `;
             chatMessages.appendChild(msgDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (!isUser) {
+                const speakBtn = msgDiv.querySelector(".speak-msg-btn");
+                if (speakBtn) {
+                    speakBtn.addEventListener("click", () => {
+                        if ('speechSynthesis' in window) {
+                            const cleanText = content.replace(/[*#\-_`]/g, "");
+                            const utterance = new SpeechSynthesisUtterance(cleanText);
+                            window.speechSynthesis.speak(utterance);
+                        }
+                    });
+                }
+            }
         }
 
         async function handleChat(queryText) {
             const query = queryText || chatInput.value.trim();
             if (!query) return;
 
+            // Ensure sidebar is open when querying
+            toggleSidebar(true);
+
             chatInput.value = "";
             appendMessage("user", query);
 
-            const city = extractCity(query) || lastActiveCity;
-            const needsForecast = ["forecast", "weekly", "tomorrow", "kal", "weekend", "7 days", "next days"].some(k => query.toLowerCase().includes(k));
+            // 1. Intent Detection
+            const intent = classifyIntent(query);
+            const isWeather = isWeatherIntent(intent);
 
             const typingId = "typing-" + Date.now();
             const typingDiv = document.createElement("div");
@@ -1524,30 +2315,69 @@
             typingDiv.className = "message assistant-message";
             typingDiv.innerHTML = `
                 <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
-                <div class="message-content">
-                    <p><i class="fa-solid fa-spinner fa-spin"></i> Qwen 3.8 is analyzing atmospheric telemetry for ${city}...</p>
+                <div class="message-bubble-wrapper">
+                    <div class="message-content">
+                        <p><i class="fa-solid fa-spinner fa-spin"></i> Qwen 3.8 is ${isWeather ? 'analyzing atmospheric telemetry' : 'generating response'}...</p>
+                    </div>
                 </div>
             `;
             chatMessages.appendChild(typingDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
-            const weatherData = await fetchWeatherTelemetry(city);
-            
+            let reply = "";
+            let weatherData = null;
+
+            // Try backend API first if available
+            try {
+                const apiRes = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: query, current_city: lastActiveCity })
+                });
+                if (apiRes.ok) {
+                    const jsonRes = await apiRes.json();
+                    if (jsonRes.reply) {
+                        reply = jsonRes.reply;
+                        weatherData = jsonRes.weather;
+                    }
+                }
+            } catch (e) {
+                // Fallback to client reasoning
+            }
+
+            if (!reply) {
+                if (isWeather) {
+                    const extractedLoc = extractCity(query);
+                    const targetCity = extractedLoc || lastActiveCity;
+                    const needsForecast = (
+                        intent === INTENTS.FORECAST ||
+                        ["forecast", "weekly", "tomorrow", "kal", "weekend", "7 days", "next days"].some(k => query.toLowerCase().includes(k))
+                    );
+
+                    weatherData = await fetchWeatherTelemetry(targetCity);
+                    if (weatherData.error) {
+                        reply = `⚠️ ${weatherData.error}`;
+                    } else {
+                        lastActiveCity = weatherData.city || targetCity;
+                        reply = synthesizeWeatherResponse(query, weatherData, needsForecast, intent);
+                    }
+                } else {
+                    // Non-weather query: NEVER call weather API, never mention temperature or weather
+                    reply = generateGeneralAiResponse(query);
+                }
+            }
+
             const placeholder = document.getElementById(typingId);
             if (placeholder) placeholder.remove();
 
-            if (weatherData.error) {
-                appendMessage("assistant", `⚠️ ${weatherData.error}`);
-                return;
-            }
-
-            const reply = synthesizeAgentResponse(query, weatherData, needsForecast);
             appendMessage("assistant", reply);
 
-            // Also refresh visual dashboard
-            renderHero(weatherData);
-            renderHourly(weatherData.hourly || []);
-            renderDaily(weatherData.daily || []);
+            // Only update dashboard cards if the user specifically asked a weather query
+            if (isWeather && weatherData && weatherData.success) {
+                renderHero(weatherData);
+                renderHourly(weatherData.hourly || []);
+                renderDaily(weatherData.daily || []);
+            }
         }
 
         // Event Bindings
@@ -1581,8 +2411,10 @@
             chatMessages.innerHTML = `
                 <div class="message assistant-message">
                     <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
-                    <div class="message-content">
-                        <p>Chat cleared. Ask me anything about the weather!</p>
+                    <div class="message-bubble-wrapper">
+                        <div class="message-content">
+                            <p>Chat cleared. Ask me anything about the weather!</p>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1634,7 +2466,9 @@
         // Initialize on load
         window.addEventListener("DOMContentLoaded", () => {
             loadWeather("Karachi");
+            handleResize();
         });
     </script>
 </body>
+
 </html>

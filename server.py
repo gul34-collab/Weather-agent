@@ -62,11 +62,12 @@ def chat():
 
     payload = request.get_json(silent=True) or {}
     user_msg = payload.get("message", "")
+    current_city = payload.get("current_city")
     if not user_msg:
         return jsonify({"reply": "Please provide a query.", "location": None, "weather": None}), 400
 
     try:
-        res = weather_agent.chat(user_msg)
+        res = weather_agent.chat(user_msg, current_selected_city=current_city)
         return jsonify(res)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
